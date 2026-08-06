@@ -1,0 +1,34 @@
+app_name: insight-agent
+environment: ${oc.env:APP_ENV,development}
+host: 0.0.0.0
+port: 7300
+database_url: ${oc.env:DATABASE_URL,sqlite+aiosqlite:///./data/insight.db}
+redis_url: ${oc.env:REDIS_URL,redis://localhost:6379/0}
+auth:
+  disabled: ${oc.decode:${oc.env:AUTH_DISABLED,true}}
+  base_url: ${oc.env:AUTH_SERVICE_BASE_URL,http://localhost:7100}
+  introspection_path: ${oc.env:AUTH_INTROSPECTION_PATH,/api/introspection}
+  demo_user_id: ${oc.decode:${oc.env:DEMO_USER_ID,1}}
+  demo_username: ${oc.env:DEMO_USERNAME,admin}
+  demo_role: ${oc.env:DEMO_ROLE,system_admin}
+data_agent:
+  base_url: ${oc.env:DATA_AGENT_BASE_URL,http://localhost:8000}
+  query_path: ${oc.env:DATA_AGENT_QUERY_PATH,/api/query}
+  timeout_seconds: 30
+  enabled: ${oc.decode:${oc.env:DATA_AGENT_ENABLED,false}}
+model:
+  provider: ${oc.env:MODEL_PROVIDER,demo}
+  model: ${oc.env:MODEL_NAME,demo-attribution-v1}
+  base_url: ${oc.env:MODEL_BASE_URL,""}
+  api_key: ${oc.env:MODEL_API_KEY,""}
+  max_input_tokens: 32768
+storage:
+  root: ${oc.env:STORAGE_ROOT,./data}
+  max_file_bytes: 52428800
+  max_conversation_bytes: 524288000
+runtime:
+  websocket_token_ttl_seconds: 30
+  max_task_seconds: 600
+  max_tool_seconds: 60
+  max_concurrent_tasks: 4
+cors_origins: []

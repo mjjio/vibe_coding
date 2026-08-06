@@ -1,0 +1,1 @@
+"""Insight Agent application package."""

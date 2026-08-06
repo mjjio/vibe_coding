@@ -1,0 +1,5 @@
+product_id,category_id,product_name,price,status,created_at
+P001,C01,轻量跑鞋,399,active,2026-01-05
+P002,C01,缓震跑鞋,599,active,2026-01-07
+P003,C02,速干T恤,129,active,2026-02-01
+P004,C02,运动外套,329,active,2026-02-10

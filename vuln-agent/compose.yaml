@@ -1,0 +1,53 @@
+services:
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "7400:7400"
+    environment: &app-environment
+      APP_ENV: production
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_TASK_ALWAYS_EAGER: "false"
+      DATA_ROOT: /app/data
+      BOOTSTRAP_TOKEN: ${BOOTSTRAP_TOKEN:-please-change-bootstrap-token}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      EXECUTOR_MODE: safe_demo
+      SOURCE_ROOTS: /sources
+      GIT_ALLOWED_HOSTS: ${GIT_ALLOWED_HOSTS:-github.com,gitlab.com,gitee.com}
+      AGENT_ENABLED: ${AGENT_ENABLED:-false}
+      MODEL_NAME: ${MODEL_NAME:-}
+      MODEL_BASE_URL: ${MODEL_BASE_URL:-}
+      MODEL_API_KEY: ${MODEL_API_KEY:-}
+    volumes:
+      - ./data:/app/data
+      - ${SOURCE_MOUNT:-./examples}:/sources:ro
+    depends_on:
+      redis: { condition: service_healthy }
+
+  worker:
+    build: .
+    restart: unless-stopped
+    command: ["uv", "run", "celery", "-A", "vulnagent.orchestration.celery_app:celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    environment: *app-environment
+    volumes:
+      - ./data:/app/data
+      - ${SOURCE_MOUNT:-./examples}:/sources:ro
+    depends_on:
+      redis: { condition: service_healthy }
+
+volumes:
+  redis_data:
